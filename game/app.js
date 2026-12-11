@@ -473,6 +473,9 @@ function endTurn() {
     if (run.hp <= 0) break;
   }
   if (c.over) { render(); return; }
+  // The last enemy can die to Burn during the enemy phase (or to any effect
+  // outside playCard): the fight is won then, not on the next card played.
+  if (c.enemies.length && c.enemies.every((e) => e.dead)) { endCombat(run, c, true); render(); return; }
   for (const e of c.enemies) if (!e.dead) rollIntent(e, run.rng);
   if (c.weak) c.weak = Math.max(0, c.weak - 1);
   if (c.vuln) c.vuln = Math.max(0, c.vuln - 1);
@@ -481,6 +484,7 @@ function endTurn() {
 }
 function endCombat(run, c, won) {
   if (c.over) return;
+  clearFloats();
   c.over = true; c.won = won;
   run.roomsCleared++;
   if (!won) { showOver(false); return; }
@@ -671,7 +675,7 @@ function viewShop() {
   const item = (inner, price, id, sold) => `<div class="shop-item ${sold ? 'sold' : ''}">${inner}<span class="price-tag">${sold ? 'SOLD' : `● ${price} gold`}</span>${sold ? '' : `<button class="tbtn primary" data-buy="${id}">Buy</button>`}</div>`;
   return `<div class="center-col">
     <h2>The Ember Market</h2>
-    <p>A travelling stall, somehow, nine floors up. You carry <b style="color:var(--gold)">${run.gold} gold</b>.</p>
+    <p>A travelling stall, somehow, this high up. You carry <b style="color:var(--gold)">${run.gold} gold</b>.</p>
     <div class="shop-grid">
       ${sh.items.map((it) => item(cardHTML(it.card, { mini: true }), it.price, it.id, it.sold)).join('')}
       ${sh.relic ? item(`<div class="card power mini"><span class="c-art">${glyph(RELIC_GLYPH[sh.relic], '#ffd76a')}</span><span class="c-name">${esc(RELICS[sh.relic].name)}</span><span class="c-type">Relic</span><span class="c-text">${esc(RELICS[sh.relic].text)}</span></div>`, sh.relicPrice, 'relic', sh.relicSold) : ''}
@@ -703,7 +707,7 @@ function viewOver() {
     <p>${o.won ? 'The Hollow King crumbles to cold ash. You lift the lantern, and the Beacon answers — light pours down the Spire, floor by floor, all the way home.' : 'The Spire keeps its silence. Your lantern gutters out on floor ' + S.run.floor + ' — but another Keeper will climb after you.'}</p>
     <div class="stat-grid">
       <div class="stat-box"><b>${S.run.floor}</b><span>floors climbed</span></div>
-      <div class="stat-box"><b>${S.run.kills}</b><span>foes felled</span></div>
+      <div class="stat-box"><b>${S.run.kills}</b><span>${S.run.kills === 1 ? 'foe' : 'foes'} felled</span></div>
       <div class="stat-box"><b>${S.run.deck.length}</b><span>cards in deck</span></div>
       <div class="stat-box"><b>${S.run.cardsPlayed}</b><span>cards played</span></div>
       <div class="stat-box"><b>${mins}:${String(secs % 60).padStart(2, '0')}</b><span>time</span></div>
@@ -852,7 +856,9 @@ function chooseEventOption(i) {
   if (cont) cont.onclick = () => { S.event = null; S.screen = 'map'; render(); };
   sfx('power');
 }
+function clearFloats() { $$('.dmg-float').forEach((el) => el.remove()); }
 function showOver(won) {
+  clearFloats();
   S.over = { won };
   S.screen = 'over';
   sfx(won ? 'win' : 'lose');
