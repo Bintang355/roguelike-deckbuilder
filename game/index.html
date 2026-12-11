@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emberfall Spire — a roguelike deckbuilder</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="stage">
+  <header id="topbar">
+    <div class="tb-left">
+      <span class="tb-title">EMBERFALL SPIRE</span>
+      <span id="tb-floor" class="tb-chip"></span>
+    </div>
+    <div class="tb-mid">
+      <span class="tb-chip hp" id="tb-hp" title="Health"></span>
+      <span class="tb-chip gold" id="tb-gold" title="Gold"></span>
+      <span class="tb-chip" id="tb-deck" title="Cards in deck"></span>
+      <span id="tb-relics" class="tb-relics" title="Relics"></span>
+    </div>
+    <div class="tb-right">
+      <button id="btn-deck" class="tbtn">Deck <span class="kbd">D</span></button>
+      <button id="btn-sound" class="tbtn" title="Sound on/off">♪</button>
+      <button id="btn-restart" class="tbtn" title="Abandon run and start over">↺ New run</button>
+    </div>
+  </header>
+
+  <main id="screen"></main>
+
+  <div id="deck-overlay" class="hidden">
+    <div class="overlay-card">
+      <div class="overlay-head"><h2>Your deck</h2><button id="btn-close-deck" class="tbtn">Close ✕</button></div>
+      <div id="deck-list" class="deck-list"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script src="./app.js"></script>
+</body>
+</html>
