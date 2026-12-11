@@ -1,3 +1,11 @@
+// Emberfall Spire — the entry for best-roguelike-deckbuilder-game-20261211-1600.
+// The game itself lives in game/: a static roguelike deckbuilder (a deck, a hand,
+// an energy counter, enemies with intents, a branching map of rooms, a boss on
+// floor 10), written for this bounty. This program only hands it in: it copies
+// game/ and screenshots/ from beside this file into /output and writes
+// /output/dossier.json with the kit's builder. The long refusal-report block
+// below is the kit's starter shape, kept as handed out; the hand-in summary
+// at the end of the main flow is this entry's own.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
 // game/ folder, plain static files a desktop browser loads offline (game/index.html and its ES
 // modules, no library and no network request), and the program hands it in. It copies game/ and
@@ -49,6 +57,22 @@ try {
   // grader keeps a run's output from you, so a local run (above) is where you read this before you submit.
   console.error(refusalReport(out, 'game', caps, err));
   process.exitCode = 1;
+}
+
+// Hand-in summary, written for this entry: what the run handed in, so a local
+// run shows the shape of the entry without opening /output.
+{
+  const shotFiles = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.'));
+  let gameFiles = 0;
+  const walk = (dir: string): void => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) walk(join(dir, e.name));
+      else gameFiles += 1;
+    }
+  };
+  walk(join(out, 'game'));
+  const dossierBytes = lstatSync(join(out, 'dossier.json')).size;
+  console.log(`Emberfall Spire: ${shotFiles.length} screenshots, ${gameFiles} game files, dossier ${dossierBytes} bytes -> ${out}`);
 }
 
 // ---- dossier refusals: this block is the same in every make.fun game and app kit's main.ts ----
